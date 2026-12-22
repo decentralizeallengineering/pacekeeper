@@ -1,10 +1,12 @@
-![A usage meter at 62 percent after three hours: at this burn the window is gone ten minutes before the reset](docs/result.png)
+![pacekeeper](docs/banner.webp)
 
 # pacekeeper
 
 **Know before you hit the limit.** Claude Code usage from the real 5-hour and 7-day meters: pace, targets, and what each project spent.
 
-[![tests](https://github.com/decentralizeallengineering/pacekeeper/actions/workflows/tests.yml/badge.svg)](https://github.com/decentralizeallengineering/pacekeeper/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/pacekeeper?color=1C2A4C)](https://github.com/decentralizeallengineering/pacekeeper/releases) [![python](https://img.shields.io/badge/python-3.9%2B-1C2A4C)](https://github.com/decentralizeallengineering/pacekeeper#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-1C2A4C)](LICENSE)
+[![tests](https://img.shields.io/github/actions/workflow/status/decentralizeallengineering/pacekeeper/tests.yml?label=tests&labelColor=000000)](https://github.com/decentralizeallengineering/pacekeeper/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/pacekeeper?color=f0dfae&labelColor=000000)](https://github.com/decentralizeallengineering/pacekeeper/releases) [![python](https://img.shields.io/badge/python-3.9%2B-f0dfae?labelColor=000000)](https://github.com/decentralizeallengineering/pacekeeper#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-f0dfae?labelColor=000000)](LICENSE)
+
+![A usage meter at 62 percent after three hours: at this burn the window is gone ten minutes before the reset](docs/result.png)
 
 ## Why
 
