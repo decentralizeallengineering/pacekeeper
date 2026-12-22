@@ -1,17 +1,10 @@
+![A usage meter at 62 percent after three hours: at this burn the window is gone ten minutes before the reset](docs/result.png)
+
 # pacekeeper
 
-[![tests](https://github.com/decentralizeallengineering/pacekeeper/actions/workflows/tests.yml/badge.svg)](https://github.com/decentralizeallengineering/pacekeeper/actions/workflows/tests.yml) ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+**Know before you hit the limit.** Claude Code usage from the real 5-hour and 7-day meters: pace, targets, and what each project spent.
 
-Usage and pacing tools for Claude Code, in one stdlib-only Python CLI: `pacekeeper <cmd>`.
-
-## Also here
-
-Each folder is a separate tool with its own README and tests.
-
-| folder | what it does |
-|---|---|
-| [`turnthrift`](turnthrift) | Fewer turns: many reads in one call, and hooks that nudge towards batching and short replies. |
-| [`tickwise`](tickwise) | Sets the next self-wakeup from what really changed; slows down when nothing does or usage is high. |
+[![tests](https://github.com/decentralizeallengineering/pacekeeper/actions/workflows/tests.yml/badge.svg)](https://github.com/decentralizeallengineering/pacekeeper/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/pacekeeper?color=1C2A4C)](https://github.com/decentralizeallengineering/pacekeeper/releases) [![python](https://img.shields.io/badge/python-3.9%2B-1C2A4C)](https://github.com/decentralizeallengineering/pacekeeper#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-1C2A4C)](LICENSE)
 
 ## Why
 
@@ -76,6 +69,15 @@ Spend weight is `input + 1.25 * cache write + 0.1 * cache read + 5 * output` tok
     PACE  7d: 40% used, under pace (burn 0.47 %/h, target 0.72 %/h for the next 83.33 h)
     reading is 0s old
 
+## Also here
+
+Each folder is a separate tool with its own README and tests.
+
+| folder | what it does |
+|---|---|
+| [`turnthrift`](turnthrift) | Fewer turns: many reads in one call, and hooks that nudge towards batching and short replies. |
+| [`tickwise`](tickwise) | Sets the next self-wakeup from what really changed; slows down when nothing does or usage is high. |
+
 ## Data sources
 
 Meters come only from the status line JSON that Claude Code passes to the `statusline` command, and spend comes only from your local transcript files. pacekeeper makes no network calls and reads no login credentials.
@@ -113,4 +115,4 @@ pacekeeper was written from scratch in Python for this repository. It is a rewri
 
 ## License
 
-Apache License 2.0, see `LICENSE` and `NOTICE`. This project does not accept outside contributions; see `CONTRIBUTING.md`.
+Apache License 2.0, see `LICENSE` and `NOTICE`.
