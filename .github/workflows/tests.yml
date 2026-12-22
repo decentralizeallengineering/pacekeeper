@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install pytest
-      - run: python -m pytest -q
+      - run: python -m pytest -q tests
   install:
     # a clean runner with no checkout: install from the git URL, as the README says
     runs-on: ubuntu-latest

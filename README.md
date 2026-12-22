@@ -4,6 +4,15 @@
 
 Usage and pacing tools for Claude Code, in one stdlib-only Python CLI: `pacekeeper <cmd>`.
 
+## Also here
+
+Each folder is a separate tool with its own README and tests.
+
+| folder | what it does |
+|---|---|
+| [`turnthrift`](turnthrift) | Fewer turns: many reads in one call, and hooks that nudge towards batching and short replies. |
+| [`tickwise`](tickwise) | Sets the next self-wakeup from what really changed; slows down when nothing does or usage is high. |
+
 ## Why
 
 Tools that print a "percent of your limit" by guessing the quota from local history are often far off. The real 5h and 7d meter readings reach only the status line command, and nothing keeps them. pacekeeper saves them, refuses to present a frozen reading as current, and turns them into pacing advice (a percent-per-hour target), per-project token spend from your local transcripts, and a wakeup-interval policy.
