@@ -4,13 +4,15 @@
 
 Reads Claude Code's own 5-hour and 7-day usage meters, and reports pace, targets and spend per project.
 
-The number in the picture: `pacekeeper usage` on a sample reading: 62% used after 3 hours, 20.67% per hour.
+The number in the picture: the example below: 62% used after 3 hours, so the 5-hour window is gone after 4:50.
 
 Python 3.9+. Apache-2.0.
 
 ## Why
 
-Tools that print a "percent of your limit" by guessing the quota from local history are often far off. The real 5h and 7d meter readings reach only the status line command, and nothing keeps them. pacekeeper saves them, refuses to present a frozen reading as current, and turns them into pacing advice (a percent-per-hour target), per-project token spend from your local transcripts, and a wakeup-interval policy.
+The real 5h and 7d meter readings reach only the status line command, and nothing keeps them. pacekeeper saves them, refuses to present a frozen reading as current, and turns them into pacing advice (a percent-per-hour target), per-project token spend from your local transcripts, and a wakeup-interval policy.
+
+[ccusage](https://github.com/ryoppippi/ccusage) is the well-known tool here. Take ccusage for token and cost reports by day, month or session; take pacekeeper for the real 5h and 7d percent and whether your pace lasts until the reset.
 
 ## Install
 
@@ -64,10 +66,15 @@ Spend weight is `input + 1.25 * cache write + 0.1 * cache read + 5 * output` tok
 
 ## Example
 
+Save one made-up reading, 62% used with two hours left, and read it back. The state goes to a temporary folder.
+
+    $ export PACEKEEPER_STATE_DIR=$(mktemp -d); now=$(date +%s)
+    $ echo '{"rate_limits": {"five_hour": {"used_percentage": 62, "resets_at": '$((now+7200))'}, "seven_day": {"used_percentage": 40, "resets_at": '$((now+300000))'}}}' | pacekeeper statusline
+    5h 62%  7d 40%
     $ pacekeeper usage
-    5h 83%  (resets in 1h59m, at 10-26 20:41)
-    7d 40%  (resets in 3d11h, at 10-30 06:01)
-    PACE  5h: 83% used, over pace (burn 27.66 %/h, target 8.5 %/h for the next 2.0 h); at this burn the window is gone in 0.61 h, 1.39 h before reset
+    5h 62%  (resets in 1h59m, at 12-24 02:30)
+    7d 40%  (resets in 3d11h, at 12-27 11:50)
+    PACE  5h: 62% used, on pace (burn 20.66 %/h, target 19.0 %/h for the next 2.0 h); at this burn the window is gone in 1.84 h, 0.16 h before reset
     PACE  7d: 40% used, under pace (burn 0.47 %/h, target 0.72 %/h for the next 83.33 h)
     reading is 0s old
 
@@ -109,7 +116,7 @@ Each deny is appended to `govern-fires.jsonl` in the state directory.
 
     python3 -m unittest discover -s tests
 
-Five small tests run on synthetic transcript fixtures in `tests/fixtures`.
+They need no network and no Claude Code: the inputs are in `tests/fixtures`.
 
 ## Provenance
 
