@@ -8,6 +8,8 @@ jobs:
         python: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0             # the version test reads the history
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}

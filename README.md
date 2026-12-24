@@ -118,6 +118,13 @@ Each deny is appended to `govern-fires.jsonl` in the state directory.
 
 They need no network and no Claude Code: the inputs are in `tests/fixtures`.
 
+## Update and remove
+
+    pip install -U git+https://github.com/decentralizeallengineering/pacekeeper     # with pipx: pipx upgrade pacekeeper
+    pip uninstall pacekeeper                                                        # with pipx: pipx uninstall pacekeeper
+
+Before removing it, take the `pacekeeper` and `tickwise` lines out of `~/.claude/settings.json`; a line left there fails at every prompt. Your readings stay in `~/.local/state/pacekeeper` and `~/.local/state/tickwise` until you delete those folders.
+
 ## Provenance
 
 pacekeeper was written from scratch in Python for this repository. It is a rewrite of the author's own earlier private shell and Python scripts for the same jobs (usage reading, reset tracking, cost and token reporting, pacing, and the wind-down hook). No code from third-party projects was copied. Parts of those scripts that depended on one private setup (session managers, role lists, service units, health checks, fixed dates and prices) were dropped rather than generalized.
