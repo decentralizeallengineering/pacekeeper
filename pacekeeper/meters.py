@@ -61,12 +61,23 @@ def read_snapshot(path=None) -> dict[str, Meter]:
     return parse_snapshot(paths.load_json(path or paths.snapshot_path()))
 
 
+def _newer(new: dict | None, old: dict | None) -> dict | None:
+    """The reading to keep when several sessions save: the later window, and in one window the higher percent."""
+    try:
+        a, b = ((float(v["resets_at"]), float(v["used_percentage"])) for v in (new, old))
+    except (KeyError, TypeError, ValueError):
+        return new or old
+    return new if a >= b else old
+
+
 def write_snapshot(payload: dict, now: float | None = None, path=None) -> bool:
     """Save the rate_limits of a status line payload. False if it has none."""
     rl = (payload or {}).get("rate_limits")
     if not isinstance(rl, dict) or not parse_snapshot({"rate_limits": rl, "captured_at": 1}):
         return False
     t = now if now is not None else time.time()
+    old = paths.load_json(path or paths.snapshot_path()).get("rate_limits") or {}
+    rl = {**rl, **{k: v for k, _ in _KEYS if (v := _newer(rl.get(k), old.get(k)))}}
     paths.write_json_atomic(path or paths.snapshot_path(), {"captured_at": t, "rate_limits": rl})
     try:
         record_history(rl, t, path)
