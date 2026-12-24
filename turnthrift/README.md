@@ -13,13 +13,12 @@ Three reads, one tool call:
 
 ```console
 $ git clone https://github.com/decentralizeallengineering/pacekeeper && cd pacekeeper/turnthrift
-$ ./burst "git log --oneline -2" "ls hooks" --files README.md:1-1
-== git log --oneline -2 ==
-5839dd5 Add CI and README badges
-69722c1 Add CI: tests on Python 3.10 and 3.12
+$ ./burst "ls hooks" "wc -l burst" --files README.md:1-1
 == ls hooks ==
 brevity_stop.py
 turn_thrift.py
+== wc -l burst ==
+144 burst
 == README.md:1-1 ==
 1	# turnthrift
 ```

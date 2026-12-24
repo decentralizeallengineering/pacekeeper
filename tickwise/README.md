@@ -43,7 +43,9 @@ Hook setting for Claude Code (`settings.json`):
     no change x1: double toward ceiling
     $ tickwise next
     1800
-    $ tickwise digest --cmd git -C ~/work/app log -1 --format=%H
+    $ tickwise digest --cmd git log -1 --format=%H      # first run: nothing to compare with
+    CHANGED
+    $ tickwise digest --cmd git log -1 --format=%H
     NOCHANGE
 
 ## Tests
