@@ -1,7 +1,7 @@
-"""Claude Code hook that injects a wind-down warning when 5h usage is high.
+"""Claude Code hook that injects a wind-down warning when 5h or 7d usage is high.
 
 Wire it to the UserPromptSubmit and PostToolUse hooks as ``pacekeeper hook``.
-It reads the 5h meter saved by ``pacekeeper statusline`` and, past a threshold,
+It reads the meters saved by ``pacekeeper statusline`` and, past a threshold,
 prints a short ``additionalContext`` note so the session can finish gracefully.
 It never blocks and always exits 0; on any error it stays silent.
 
@@ -10,11 +10,13 @@ Every key is optional. Defaults:
 
   {"tiers": [{"at": 80, "action": "wind down: finish the current task, start nothing new"},
              {"at": 95, "action": "pause: commit work and start no new agents until the reset"}],
+   "week": {"at": 90, "action": "small steps only"},
    "throttle_seconds": 600,
    "final_window_minutes": 0,
    "max_age_seconds": 1800}
 
 ``tiers``: from the highest ``at`` that the 5h percentage has reached.
+``week``: the same for the 7d meter, said once per session and window; null turns it off.
 ``throttle_seconds``: minimum gap between notes per session unless the tier changes.
 ``final_window_minutes``: stay silent this long before the reset, so the last
 minutes of a window can be spent (0 disables).
@@ -34,6 +36,7 @@ DEFAULTS = {
         {"at": 80, "action": "wind down: finish the current task, start nothing new"},
         {"at": 95, "action": "pause: commit work and start no new agents until the reset"},
     ],
+    "week": {"at": 90, "action": "small steps only"},
     "throttle_seconds": 600,
     "final_window_minutes": 0,
     "max_age_seconds": 1800,
@@ -84,6 +87,22 @@ def decide(session: str, now: float, cfg: dict | None = None, meters=None,
     return (f"5h usage is at {m.used:.0f}% (resets at {paths.fmt_time(m.resets_at)}): {tier['action']}.")
 
 
+def decide_week(session: str, now: float, cfg: dict | None = None, meters=None,
+                stamp_dir: Path | None = None) -> str | None:
+    """The 7d note, once per session and window, or None."""
+    cfg = cfg or load_config()
+    meters = mt.read_snapshot() if meters is None else meters
+    m, week = meters.get("7d"), cfg.get("week")
+    if not m or not week or now - m.captured_at > float(cfg["max_age_seconds"]) or m.resets_at <= now \
+            or m.used < float(week["at"]):
+        return None
+    stamp = Path(stamp_dir or paths.state_dir() / "hook-stamps") / ((session or "default") + ".week")
+    if paths.load_json(stamp).get("resets_at") == m.resets_at:
+        return None
+    paths.write_json_atomic(stamp, {"resets_at": m.resets_at})
+    return f"7d usage is at {m.used:.0f}% (resets at {paths.fmt_time(m.resets_at)}): {week['action']}."
+
+
 def run(stdin_text: str, now: float) -> str | None:
     """Return the hook JSON line to print, or None."""
     try:
@@ -93,7 +112,8 @@ def run(stdin_text: str, now: float) -> str | None:
     if not isinstance(d, dict):
         d = {}
     try:
-        msg = decide(str(d.get("session_id") or ""), now)
+        sid = str(d.get("session_id") or "")
+        msg = " ".join(filter(None, (decide(sid, now), decide_week(sid, now))))
     except Exception:
         return None
     if not msg:
