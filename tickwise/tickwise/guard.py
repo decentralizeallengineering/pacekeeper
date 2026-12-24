@@ -41,7 +41,7 @@ def cron_min_gap(expr: str) -> int | None:
 def advised() -> tuple[int, str]:
     cfg = core.load_config()
     used, left = core.read_usage()
-    return core.next_interval(cfg, used, left, save=False)
+    return core.next_interval(cfg, used, left, save=False, week=core.week_over())
 
 
 def handle(data: dict) -> dict | None:

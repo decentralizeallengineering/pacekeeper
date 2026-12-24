@@ -14,11 +14,12 @@ def cmd_next(a) -> int:
             cfg[k] = getattr(a, k)
     cfg["repos"] = list(cfg["repos"]) + a.repo
     cfg["files"] = list(cfg["files"]) + a.file
-    used, left = a.usage, a.hours_left
+    used, left, week = a.usage, a.hours_left, None
     if used is None:
         used, snap_left = core.read_usage()
+        week = core.week_over()
         left = left if left is not None else snap_left
-    secs, why = core.next_interval(cfg, used, left, save=not a.peek)
+    secs, why = core.next_interval(cfg, used, left, save=not a.peek, week=week)
     print(secs)
     if a.why:
         print(why, file=sys.stderr)

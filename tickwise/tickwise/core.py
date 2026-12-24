@@ -93,6 +93,18 @@ def read_usage(now: float | None = None) -> tuple[float | None, float | None]:
     return used, left
 
 
+def week_over(now: float | None = None) -> str | None:
+    """Reason text when the 7d meter in the snapshot runs ahead of an even burn to its reset, else None."""
+    v = (load_json(snapshot_path(), {}).get("rate_limits") or {}).get("seven_day") or {}
+    try:
+        used = float(v["used_percentage"])
+        left = float(v["resets_at"]) - (now if now is not None else time.time())
+    except (KeyError, TypeError, ValueError):
+        return None
+    even = 100.0 * (1 - left / (7 * 86400))
+    return f"7d usage {used:.0f}% is over its even line {even:.0f}%" if left > 0 and used > max(even, 1.0) else None
+
+
 def repo_head(repo: str) -> str | None:
     try:
         r = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], check=False, capture_output=True, text=True, timeout=20)
@@ -143,7 +155,8 @@ def high_usage(used, hours_left, cfg) -> str | None:
     return None
 
 
-def decide(last: int, streak: int, progress: bool, cfg: dict, used=None, hours_left=None) -> tuple[int, int, str]:
+def decide(last: int, streak: int, progress: bool, cfg: dict, used=None, hours_left=None,
+           week: str | None = None) -> tuple[int, int, str]:
     """(interval seconds, new streak, reason). Progress halves toward the floor; no change doubles toward the ceiling."""
     floor, ceiling = int(cfg["floor"]), max(int(cfg["ceiling"]), int(cfg["floor"]))
     if progress:
@@ -151,20 +164,20 @@ def decide(last: int, streak: int, progress: bool, cfg: dict, used=None, hours_l
     else:
         streak += 1
         secs, why = min(ceiling, floor * (2 ** min(streak - 1, 30))), f"no change x{streak}: double toward ceiling"
-    hi = high_usage(used, hours_left, cfg)
+    hi = high_usage(used, hours_left, cfg) or week
     if hi and secs < cfg["high_usage_min"]:
         secs, why = int(cfg["high_usage_min"]), f'high usage forces {cfg["high_usage_min"]} s ({hi})'
     return int(secs), streak, why
 
 
-def next_interval(cfg: dict, used=None, hours_left=None, save: bool = True) -> tuple[int, str]:
+def next_interval(cfg: dict, used=None, hours_left=None, save: bool = True, week: str | None = None) -> tuple[int, str]:
     """Compute the next interval, comparing current signals with the saved ones and updating the state file."""
     st = load_json(state_path(), {})
     sig = collect_signals(cfg["repos"], cfg["files"])
     moved = progress_between(st.get("signals", {}), sig)
     progress = bool(moved) or bool(st.get("pending_progress"))
     last = int(st.get("last", cfg["floor"]))
-    secs, streak, why = decide(last, int(st.get("streak", 0)), progress, cfg, used, hours_left)
+    secs, streak, why = decide(last, int(st.get("streak", 0)), progress, cfg, used, hours_left, week)
     if moved:
         why += " (" + ", ".join(moved) + ")"
     if save:

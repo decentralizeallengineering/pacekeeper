@@ -13,6 +13,8 @@ dependencies = []
 
 [project.scripts]
 pacekeeper = "pacekeeper.cli:main"
+tickwise = "tickwise.cli:main"
 
 [tool.setuptools]
-packages = ["pacekeeper"]
+packages = ["pacekeeper", "tickwise"]
+package-dir = {tickwise = "tickwise/tickwise"}

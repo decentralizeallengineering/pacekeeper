@@ -175,15 +175,29 @@ def cmd_audit(a) -> int:
     return 0
 
 
+def _tickwise():
+    """The tickwise core: installed beside pacekeeper, or in the tickwise folder of a checkout."""
+    checkout = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tickwise")
+    if os.path.isfile(os.path.join(checkout, "tickwise", "core.py")):
+        sys.path.insert(0, checkout)
+    from tickwise import core
+    return core
+
+
 def cmd_tick(a) -> int:
-    now = _now()
-    ms = mt.read_meters()
-    stale = bool(ms) and max(m.age(now) for m in ms.values()) > mt.max_age()
-    sf = paths.state_dir() / "tick.json"
-    secs, why, st = pc.tick_interval(a.progress, ms, paths.load_json(sf), now, stale)
-    if not a.dry_run:
-        paths.write_json_atomic(sf, st)
-    print(secs, why)
+    """Old name, kept for one release: prints what tickwise says, in the old form `seconds reason`."""
+    print("pacekeeper tick: replaced by `tickwise next`; this name goes in the next release", file=sys.stderr)
+    core = _tickwise()
+    cfg = core.load_config()
+    for var, key in (("PACEKEEPER_TICK_MIN", "floor"), ("PACEKEEPER_TICK_BASE", "ceiling"),
+                     ("PACEKEEPER_TICK_HIGH_5H", "high_usage")):
+        if os.environ.get(var):
+            cfg[key] = float(os.environ[var])
+    note = ""
+    if a.progress == "bad":  # the old meaning: something is wrong, look again soon
+        cfg["ceiling"], note = cfg["floor"], "progress bad: shortest interval; "
+    secs, why = core.next_interval(cfg, *core.read_usage(_now()), save=not a.dry_run, week=core.week_over(_now()))
+    print(secs, note + why)
     return 0
 
 
@@ -287,9 +301,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_budget)
 
-    s = sub.add_parser("tick", help="seconds a session may wait between self-wakeups, from current usage")
+    s = sub.add_parser("tick", help="old name of `tickwise next`, kept for one release")
     s.add_argument("--progress", choices=["good", "bad", "quiet"], default="quiet")
-    s.add_argument("--dry-run", action="store_true", help="do not save the step-in state")
+    s.add_argument("--dry-run", action="store_true", help="do not save the state")
     s.set_defaults(fn=cmd_tick)
     return p
 

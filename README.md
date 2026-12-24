@@ -10,7 +10,7 @@ Python 3.9+. Apache-2.0.
 
 ## Why
 
-The real 5h and 7d meter readings reach only the status line command, and nothing keeps them. pacekeeper saves them, refuses to present a frozen reading as current, and turns them into pacing advice (a percent-per-hour target), per-project token spend from your local transcripts, and a wakeup-interval policy.
+The real 5h and 7d meter readings reach only the status line command, and nothing keeps them. pacekeeper saves them, refuses to present a frozen reading as current, and turns them into pacing advice (a percent-per-hour target), and per-project token spend from your local transcripts.
 
 [ccusage](https://github.com/ryoppippi/ccusage) is the well-known tool here. Take ccusage for token and cost reports by day, month or session; take pacekeeper for the real 5h and 7d percent and whether your pace lasts until the reset.
 
@@ -32,18 +32,18 @@ Environment variables (all optional):
 | Variable | Default | Meaning |
 |---|---|---|
 | `CLAUDE_CONFIG_DIR` | `~/.claude` | where transcripts (`projects/`) live |
-| `PACEKEEPER_STATE_DIR` | `$XDG_STATE_HOME/pacekeeper` | snapshot, resets log, tick state, hook stamps |
+| `PACEKEEPER_STATE_DIR` | `$XDG_STATE_HOME/pacekeeper` | snapshot, resets log, hook stamps |
 | `PACEKEEPER_SNAPSHOT` | `<state>/usage-state.json` | snapshot file |
 | `PACEKEEPER_MAX_AGE` | `180` | seconds before a reading counts as stale |
 | `PACEKEEPER_TZ` | local zone | IANA zone for printed times |
 | `PACEKEEPER_ROLES` | `<state>/roles.json` | JSON `{"session-id-prefix": "label"}` for `cost --by role` |
 | `PACEKEEPER_CONFIG` | `<state>/config.json` | hook thresholds (below) |
-| `PACEKEEPER_TICK_BASE` / `_MIN` / `_HIGH_5H` | `3600` / `900` / `90` | tick policy seconds and 5h percent |
 
 Hook config, every key optional, with the defaults:
 
     {"tiers": [{"at": 80, "action": "wind down: finish the current task, start nothing new"},
                {"at": 95, "action": "pause: commit work and start no new agents until the reset"}],
+     "week": {"at": 90, "action": "small steps only"},
      "throttle_seconds": 600, "final_window_minutes": 0, "max_age_seconds": 1800}
 
 ## Commands
@@ -59,10 +59,10 @@ Hook config, every key optional, with the defaults:
 | `resets [--table] [--note TEXT]` | track window rollovers and peak percent in a log |
 | `cost [hours] [--by project\|role\|session\|model]` | weighted token spend from transcripts |
 | `audit [hours] [dir]` | token use of the sessions run from one folder, by kind of turn |
-| `tick [--progress good\|bad\|quiet]` | seconds a session may sleep between self-wakeups |
+| `tick` | old name of `tickwise next`; goes in the next release |
 | `hook` | the hook described above |
 
-Spend weight is `input + 1.25 * cache write + 0.1 * cache read + 5 * output` tokens, a rough relative cost. Streamed repeats of one API call are de-duplicated by message id. The tick policy: good or quiet progress gives the base interval; bad progress gives the minimum interval for the first hour of an episode, then the base again; a 7d window used faster than its fair line, or a 5h window at 90 percent or more, doubles the interval with a floor of 1800 seconds.
+Spend weight is `input + 1.25 * cache write + 0.1 * cache read + 5 * output` tokens, a rough relative cost. Streamed repeats of one API call are de-duplicated by message id.
 
 ## Example
 
@@ -80,12 +80,12 @@ Save one made-up reading, 62% used with two hours left, and read it back. The st
 
 ## Also here
 
-Each folder is a separate tool with its own README and tests.
+`tickwise` is installed with pacekeeper. `turnthrift` is copied by hand. Each has its own README and tests.
 
 | folder | what it does |
 |---|---|
 | [`turnthrift`](turnthrift) | Fewer turns: many reads in one call, and hooks that nudge towards batching and short replies. |
-| [`tickwise`](tickwise) | Sets the next self-wakeup from what really changed; slows down when nothing does or usage is high. |
+| [`tickwise`](tickwise) | Sets the next self-wakeup from what really changed; slows down when nothing does, or when the 5h or 7d usage is high. |
 
 ## Data sources
 
@@ -120,7 +120,7 @@ They need no network and no Claude Code: the inputs are in `tests/fixtures`.
 
 ## Provenance
 
-pacekeeper was written from scratch in Python for this repository. It is a rewrite of the author's own earlier private shell and Python scripts for the same jobs (usage reading, reset tracking, cost and token reporting, pacing, wakeup policy, and the wind-down hook). No code from third-party projects was copied. Parts of those scripts that depended on one private setup (session managers, role lists, service units, health checks, fixed dates and prices) were dropped rather than generalized.
+pacekeeper was written from scratch in Python for this repository. It is a rewrite of the author's own earlier private shell and Python scripts for the same jobs (usage reading, reset tracking, cost and token reporting, pacing, and the wind-down hook). No code from third-party projects was copied. Parts of those scripts that depended on one private setup (session managers, role lists, service units, health checks, fixed dates and prices) were dropped rather than generalized.
 
 ## License
 

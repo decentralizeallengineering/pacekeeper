@@ -1,8 +1,6 @@
 """Pacing arithmetic: how fast a window is being used versus how fast it can be."""
 from __future__ import annotations
 
-import os
-
 from .meters import WINDOWS, Meter
 
 
@@ -47,44 +45,6 @@ def advice(p: dict) -> str:
         line += (f"; at this burn the window is gone in {p['exhausted_in_hours']} h, "
                  f"{p['exhausted_before_reset_hours']} h before reset")
     return line
-
-
-def tick_interval(progress: str, meters: dict[str, Meter], state: dict, now: float,
-                  stale: bool = False) -> tuple[int, str, dict]:
-    """Seconds between self-wakeups, a reason, and the new state.
-
-    progress: "good", "bad" or "quiet", supplied by the caller.
-    Rules: good or quiet = the base interval (default 3600). Bad = the minimum
-    interval (default 900) for the first 60 minutes of a bad episode, then the
-    base interval again. A 7d window used faster than its fair line, or a 5h
-    window at or above PACEKEEPER_TICK_HIGH_5H (default 90) percent, doubles the
-    interval with a floor of 1800. Never below the minimum.
-    """
-    base = int(os.environ.get("PACEKEEPER_TICK_BASE", "3600"))
-    low = int(os.environ.get("PACEKEEPER_TICK_MIN", "900"))
-    high5 = float(os.environ.get("PACEKEEPER_TICK_HIGH_5H", "90"))
-    st = dict(state)
-    if progress == "bad":
-        start = st.get("stepin_start") or now
-        st["stepin_start"] = start
-        if now - start <= 3600:
-            secs, why = low, "progress bad: stepping in (first hour)"
-        else:
-            secs, why = base, "progress bad over an hour: relax and hand the cause to someone else"
-    else:
-        st.pop("stepin_start", None)
-        secs, why = base, "progress good" if progress == "good" else "quiet"
-    if stale or not meters:
-        why += "; usage unknown, no adjustment"
-    else:
-        m7, m5 = meters.get("7d"), meters.get("5h")
-        p7 = window_pace(m7, now) if m7 else None
-        over7 = bool(p7) and not p7["expired"] and p7["over_pace_factor"] > 1.0
-        high = bool(m5) and m5.resets_at > now and m5.used >= high5
-        if over7 or high:
-            secs = max(1800, secs * 2)
-            why += "; " + ("7d over its line" if over7 else "5h near its limit") + ", doubled"
-    return max(secs, low), why, st
 
 
 def budget(used: float, hours_left: float, target: float = 100.0,

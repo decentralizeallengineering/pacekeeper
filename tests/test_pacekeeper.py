@@ -62,15 +62,6 @@ class MeterTests(unittest.TestCase):
         b = pace.budget(60, 2, 95, 0.5)
         self.assertEqual((b["allowed_pct_per_hour"], b["turns_left"]), (17.5, 70))
 
-    def test_tick_policy_steps_in_then_relaxes_and_doubles_when_over(self):
-        ms = meters.parse_snapshot(snapshot(10, 10, NOW))
-        secs, _, st = pace.tick_interval("bad", ms, {}, NOW)
-        self.assertEqual(secs, 900)
-        secs, _, _ = pace.tick_interval("bad", ms, st, NOW + 3601)
-        self.assertEqual(secs, 3600)
-        secs, why, _ = pace.tick_interval("good", meters.parse_snapshot(snapshot(10, 90, NOW)), {}, NOW)
-        self.assertEqual(secs, 7200)
-        self.assertIn("doubled", why)
 
 
 class CliTests(unittest.TestCase):
