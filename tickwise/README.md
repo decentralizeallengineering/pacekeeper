@@ -8,6 +8,8 @@ A fixed short tick burns usage while nothing happens, and a fixed long tick miss
 
 ## Install
 
+Ubuntu and Debian refuse `pip install` outside a virtual environment. There, first run `sudo apt install git python3-venv && python3 -m venv .venv && . .venv/bin/activate`.
+
     pip install git+https://github.com/decentralizeallengineering/pacekeeper
 
 It comes with pacekeeper. In a checkout, run it in place from this folder: `python3 -m tickwise <cmd>`.
